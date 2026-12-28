@@ -1,0 +1,18 @@
+# Scratch work, never committed (see CLAUDE.md)
+draft/
+
+# Big files: the translation models and llama.cpp. README.md says how to get them again.
+models/
+engine/
+
+# Python environment and cache
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Private settings, logs and editor settings
+.env
+*.log
+.vscode/
+.claude/

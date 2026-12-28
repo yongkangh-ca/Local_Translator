@@ -1,0 +1,72 @@
+<!doctype html>
+<!-- The only page of Local Translator. static/js/main.js makes it work. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Local Translator</title>
+    <link rel="icon" href="/static/icon.svg" />
+    <link rel="stylesheet" href="/static/css/app.css" />
+    <script type="module" src="/static/js/main.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>Local Translator</h1>
+      <label>
+        Translate into
+        <select id="language">
+          <option value="{{ automatic }}">Automatic (Chinese / English)</option>
+          {% for language in languages %}
+          <option>{{ language }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>
+        Quality
+        <select id="model" title="Accurate makes fewer mistakes. Fast is best for very long texts.">
+          {% for name, model in models.items() %}
+          <option value="{{ name }}">{{ model.label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button id="swap" title="Move the translation to the left side and translate it back">
+        Swap
+      </button>
+      <button id="show-glossary" aria-expanded="false" aria-controls="glossary-panel">
+        Word list
+      </button>
+      <p id="status" role="status">Loading the model...</p>
+    </header>
+
+    <section id="glossary-panel" hidden>
+      <label for="glossary">
+        One term on each line, written as <code>term = translation</code>. It works in both
+        directions.
+      </label>
+      <textarea id="glossary" rows="5" spellcheck="false"></textarea>
+    </section>
+
+    <main>
+      <section class="pane">
+        <textarea
+          id="source"
+          aria-label="Text to translate"
+          placeholder="Type or paste text here"
+          autofocus
+        ></textarea>
+        <footer>
+          <span id="character-count">0 characters</span>
+          <button id="clear">Clear</button>
+          <button id="translate" class="main-button" title="Ctrl+Enter">Translate</button>
+        </footer>
+      </section>
+      <section class="pane">
+        <div id="translation" aria-label="Translation" tabindex="0"></div>
+        <footer>
+          <span id="result-info"></span>
+          <button id="copy">Copy</button>
+        </footer>
+      </section>
+    </main>
+  </body>
+</html>

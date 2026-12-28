@@ -1,0 +1,162 @@
+/* The look of the page. The colors at the top change when Windows uses dark mode. */
+
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f2f4f3, #171b1a);
+  --paper: light-dark(#ffffff, #202625);
+  --text: light-dark(#1b2421, #e6ecea);
+  --quiet-text: light-dark(#5a6864, #9daba7);
+  --line: light-dark(#d3dbd8, #38423f);
+  --accent: light-dark(#1f6f5c, #6cc7af);
+  --on-accent: light-dark(#ffffff, #10201b);
+  --error: light-dark(#b3261e, #ff9c94);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Some rules below set "display", which would show hidden parts again */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100vh;
+  margin: 0;
+  padding: 16px 20px;
+  background: var(--page);
+  color: var(--text);
+  font: 15px/1.5 "Segoe UI", "Microsoft YaHei UI", sans-serif;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+h1 {
+  margin: 0 12px 0 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+button,
+select {
+  min-height: 34px;
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:hover,
+select:hover {
+  border-color: var(--accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.main-button {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+#status {
+  margin: 0 0 0 auto;
+  color: var(--quiet-text);
+}
+
+#status.is-error {
+  color: var(--error);
+}
+
+#glossary-panel {
+  display: grid;
+  gap: 6px;
+}
+
+#glossary {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  color: inherit;
+  font: inherit;
+  resize: vertical;
+}
+
+main {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  /* Without this, a long text would make the page taller than the window */
+  min-height: 0;
+}
+
+.pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+}
+
+#source,
+#translation {
+  flex: 1;
+  min-height: 0;
+  padding: 16px;
+  border: 0;
+  border-radius: 10px 10px 0 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 17px;
+  line-height: 1.65;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  resize: none;
+  white-space: pre-wrap;
+}
+
+.pane footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 51px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+}
+
+.pane footer span {
+  margin-right: auto;
+  color: var(--quiet-text);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 700px) {
+  main {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+  }
+}
