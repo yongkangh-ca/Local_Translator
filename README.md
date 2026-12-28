@@ -50,7 +50,7 @@ Measured with this hardware (RTX 5070 with 12 GB, Ryzen 7 8700F, 32 GB memory):
 
 | Quality | Model | One sentence | 2,900 English characters | Graphics memory |
 |---|---|---|---|---|
-| Accurate (first choice) | 30B-A3B | 0.4 to 1.0 s | 16 s | about 10 GB, plus normal memory |
+| Accurate (first choice) | 30B-A3B | 0.4 to 1.0 s | 16 s | about 9 GB, plus normal memory |
 | Fast | 7B | 0.1 to 0.3 s | 6 s | about 7 GB |
 
 ## Limits

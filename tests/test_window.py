@@ -10,6 +10,8 @@ from pathlib import Path
 from playwright.sync_api import expect
 
 from tools.app_window_control import find_free_port, open_controlled_app
+from translator.app_window import WINDOW_BACKGROUND_COLOR
+from translator.config import PROJECT_FOLDER
 
 START_SCRIPT = Path(__file__).resolve().parent / "window_with_fake_engine.py"
 # What the user would see selected after pressing Ctrl+A in the translation
@@ -17,6 +19,11 @@ SELECT_TRANSLATION = """() => {
   getSelection().selectAllChildren(document.getElementById('translation'));
   return getSelection().toString();
 }"""
+
+
+def test_window_and_page_have_the_same_background():
+    style_sheet = (PROJECT_FOLDER / "static" / "css" / "app.css").read_text(encoding="utf-8")
+    assert f"--page: {WINDOW_BACKGROUND_COLOR};" in style_sheet
 
 
 def test_window_translates_and_remembers_choices_after_a_restart(tmp_path):

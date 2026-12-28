@@ -1,8 +1,8 @@
 <!-- Two speech bubbles: the letter A becomes a Chinese character (U+6587, "writing").
      tools/make_icon.py makes assets/app.ico from this picture. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" text-anchor="middle" font-weight="700">
-  <path d="M10 3h29a8 8 0 0 1 8 8v19a8 8 0 0 1-8 8H18l-10 8v-8.300a8 8 0 0 1-6-7.700V11a8 8 0 0 1 8-8z" fill="#1f6f5c" />
+  <path d="M10 3h29a8 8 0 0 1 8 8v19a8 8 0 0 1-8 8H18l-10 8v-8.300a8 8 0 0 1-6-7.700V11a8 8 0 0 1 8-8z" fill="#000000" stroke="#ffffff" stroke-width="2" />
   <text x="21" y="28" font-family="Segoe UI, sans-serif" font-size="25" fill="#ffffff">A</text>
-  <path d="M33 23h21a8 8 0 0 1 8 8v18a8 8 0 0 1-6 7.700V63l-9-6H33a8 8 0 0 1-8-8V31a8 8 0 0 1 8-8z" fill="#f0ad3f" stroke="#ffffff" stroke-width="2" />
-  <text x="43.500" y="49" font-family="Microsoft YaHei UI, sans-serif" font-size="25" fill="#22302c">&#x6587;</text>
+  <path d="M33 23h21a8 8 0 0 1 8 8v18a8 8 0 0 1-6 7.700V63l-9-6H33a8 8 0 0 1-8-8V31a8 8 0 0 1 8-8z" fill="#ffffff" stroke="#000000" stroke-width="2" />
+  <text x="43.500" y="49" font-family="Microsoft YaHei UI, sans-serif" font-size="25" fill="#000000">&#x6587;</text>
 </svg>

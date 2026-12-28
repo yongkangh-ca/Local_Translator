@@ -1,15 +1,16 @@
-/* The look of the page. The colors at the top change when Windows uses dark mode. */
+/* The look of the page: black, with white and gray. */
 
 :root {
-  color-scheme: light dark;
-  --page: light-dark(#f2f4f3, #171b1a);
-  --paper: light-dark(#ffffff, #202625);
-  --text: light-dark(#1b2421, #e6ecea);
-  --quiet-text: light-dark(#5a6864, #9daba7);
-  --line: light-dark(#d3dbd8, #38423f);
-  --accent: light-dark(#1f6f5c, #6cc7af);
-  --on-accent: light-dark(#ffffff, #10201b);
-  --error: light-dark(#b3261e, #ff9c94);
+  /* Makes the scroll bars and the lists of the browser engine dark, too */
+  color-scheme: dark;
+  --page: #000000; /* the same as WINDOW_BACKGROUND_COLOR in translator/app_window.py */
+  --paper: #111111;
+  --text: #f0f0f0;
+  --quiet-text: #a3a3a3;
+  --line: #333333;
+  --accent: #f0f0f0;
+  --on-accent: #000000;
+  --error: #ff9c94;
 }
 
 * {
@@ -69,6 +70,12 @@ select:hover {
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
+}
+
+/* A thick white frame around such a big field would be too bright */
+#source:focus-visible,
+#translation:focus-visible {
+  outline: 1px solid var(--quiet-text);
 }
 
 .main-button {

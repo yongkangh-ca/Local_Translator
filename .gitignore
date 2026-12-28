@@ -14,6 +14,9 @@ __pycache__/
 # The user's word list and choices, kept by the window
 window-data/
 
+# Notes of the helpers about their mistakes; they stay on this computer
+mistake_note.md
+
 # Private settings, logs and editor settings
 .env
 *.log

@@ -4,6 +4,15 @@ What changed, when, and why. Newest first.
 
 ---
 
+### 2026-12-28 11:21 · Make the app black and stop crashes while loading
+
+- **What:** Black page, title bar and icon (`static/css/app.css`, `static/icon.svg`,
+  `translator/app_window.py`). The engine leaves 2 GB of graphics memory free and tries a
+  second time after a crash (`translator/engine.py`).
+- **Why:** The user does not like green and likes black. So the app is always black, also when
+  Windows is light. While making the new picture, the big model crashed in 2 of 5 starts,
+  because it left only 400 MB free. With 2 GB it worked in 6 of 6, at the same speed.
+
 ### 2026-12-28 11:04 · Open in an app window instead of the browser
 
 - **What:** `translator/app_window.py` shows the page in a pywebview window, and

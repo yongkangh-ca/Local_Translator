@@ -78,6 +78,8 @@ Closing the window ends everything, also the engine.
   new port, so old work fails instead of getting an answer from the wrong model.
 - **The whole model is read at the start** (`--load-mode none`). The normal way used 7 GB more
   memory in our test, and some translations became slow.
+- **2 GB of graphics memory stay free**, because the engine sometimes crashed with less. After a
+  crash while loading, it tries once more.
 - **The server is never silent for long.** It only notices that the page hung up when it sends
   something, so it sends a "waiting" event when there is no new word.
 

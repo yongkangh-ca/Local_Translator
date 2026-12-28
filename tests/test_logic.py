@@ -4,6 +4,7 @@ import pytest
 from fake_engine import FakeEngine
 
 from translator.config import MAX_PIECE_TOKENS
+from translator.engine import Engine, EngineCrashError
 from translator.errors import TranslatorError
 from translator.glossary import find_used_terms, parse_glossary
 from translator.languages import choose_target
@@ -151,6 +152,34 @@ def test_an_engine_problem_ends_with_an_error_event():
 
     events = Translator(FakeEngine(change_answer=fail)).translate(MODEL, "hello", "auto", "")
     assert collect(events)[1] == {"type": "error", "message": "The engine is broken."}
+
+
+# ---- Starting the engine ----
+
+
+class EngineThatCrashes(Engine):
+    """Crashes the first few times it loads a model. No real program starts."""
+
+    def __init__(self, crash_count):
+        super().__init__()
+        self.load_count = 0
+        self._crash_count = crash_count
+
+    def _load(self, model):
+        self.load_count += 1
+        if self.load_count <= self._crash_count:
+            raise EngineCrashError("The engine crashed.")
+
+
+def test_loading_is_tried_once_more_after_a_crash():
+    engine = EngineThatCrashes(crash_count=1)
+    engine.make_ready(MODEL)
+    assert engine.load_count == 2
+
+
+def test_a_second_crash_is_reported():
+    with pytest.raises(EngineCrashError):
+        EngineThatCrashes(crash_count=2).make_ready(MODEL)
 
 
 # ---- Web addresses ----

@@ -24,6 +24,10 @@ _ANSWER_TIMEOUT_SECONDS = 180
 _LAST_LINE = b"data: [DONE]"
 
 
+class EngineCrashError(TranslatorError):
+    """The engine ended while it was loading a model."""
+
+
 class Engine:
     """One running llama-server with one model. Two models do not fit in the memory."""
 
@@ -47,9 +51,7 @@ class Engine:
         with self._start_lock:
             if not self.is_ready(model):
                 self._loaded_model = None
-                self.stop()
-                self._start(model)
-                self._wait_until_loaded()
+                self._load_with_second_try(model)
                 self._loaded_model = model
             return self._port
 
@@ -83,6 +85,18 @@ class Engine:
     def _is_running(self):
         return self._process is not None and self._process.poll() is None
 
+    def _load_with_second_try(self, model):
+        """A crash while loading is mostly bad luck: another program used the graphics card."""
+        try:
+            self._load(model)
+        except EngineCrashError:
+            self._load(model)
+
+    def _load(self, model):
+        self.stop()
+        self._start(model)
+        self._wait_until_loaded()
+
     def _start(self, model):
         if not config.ENGINE_FILE.exists():
             raise TranslatorError(
@@ -109,7 +123,7 @@ class Engine:
         deadline = time.monotonic() + config.ENGINE_START_TIMEOUT_SECONDS
         while time.monotonic() < deadline:
             if not self._is_running():
-                raise TranslatorError(
+                raise EngineCrashError(
                     "The translation engine could not start. Close other programs that use the "
                     "graphics card, then try again. The file engine.log shows the details."
                 )
@@ -173,8 +187,8 @@ def _hang_up(connection):
 
 def _make_engine_command(model, port):
     slots = config.PIECES_AT_THE_SAME_TIME
-    # We do not say how much of the model goes on the graphics card. The engine then uses
-    # all the free graphics memory and puts the rest in the normal memory.
+    # We do not say how much of the model goes on the graphics card. The engine then uses the
+    # free graphics memory, except for the fit target, and puts the rest in the normal memory.
     return [
         str(config.ENGINE_FILE),
         *("--model", str(model.file)),
@@ -187,6 +201,7 @@ def _make_engine_command(model, port):
         # some translations slow and used 7 GB more memory in our test.
         *("--load-mode", "none"),
         "--offline",
+        *("--fit-target", str(config.FREE_GRAPHICS_MEMORY_MB)),
         "--no-ui",
     ]
 

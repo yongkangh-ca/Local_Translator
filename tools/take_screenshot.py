@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from tools.app_window_control import open_controlled_app  # noqa: E402 (needs the line above)
 from tools.window_picture import take_window_picture  # noqa: E402
+from translator.app_window import WINDOW_MIN_SIZE  # noqa: E402
 from translator.single_window import WINDOW_TITLE, find_window  # noqa: E402
 
 LOADING_TIMEOUT_MS = 120_000
@@ -39,7 +40,11 @@ def save_screenshot(picture_file, data_folder):
         page.fill("#source", EXAMPLE_TEXT)
         # The time next to the language appears when the translation is complete
         expect(page.locator("#result-info")).to_contain_text(" s", timeout=TRANSLATION_TIMEOUT_MS)
-        take_window_picture(find_window(WINDOW_TITLE)).save(picture_file)
+        picture = take_window_picture(find_window(WINDOW_TITLE))
+    # The user may have opened the app in the meantime; a minimized window is very small
+    if picture.width < WINDOW_MIN_SIZE[0]:
+        sys.exit("The window was minimized. Close Local Translator, then try again.")
+    picture.save(picture_file)
 
 
 def main():

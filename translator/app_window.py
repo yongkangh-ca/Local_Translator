@@ -6,7 +6,6 @@ comes from web_server.py, which runs in the background of the same program.
 
 import ctypes
 import socket
-import winreg
 
 import webview
 
@@ -20,12 +19,18 @@ WINDOW_WIDTH = 1180
 WINDOW_HEIGHT = 760
 WINDOW_MIN_SIZE = (480, 480)
 # The same as --page in static/css/app.css, so the window does not flash while loading
-LIGHT_BACKGROUND = "#f2f4f3"
-DARK_BACKGROUND = "#171b1a"
-THEME_SETTINGS = r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"
+WINDOW_BACKGROUND_COLOR = "#000000"
 # Windows groups taskbar buttons by this name. Without our own name, the app
 # would share Python's taskbar button and show Python's icon.
 WINDOWS_APP_ID = "LocalTranslator.App"
+
+# Numbers of settings in DWM (the part of Windows that draws window frames)
+DWM_USE_DARK_FRAME = 20  # white buttons for minimize and close
+DWM_TITLE_BAR_COLOR = 35
+DWM_TITLE_TEXT_COLOR = 36
+# Windows wants 0x00BBGGRR: blue, green, red, the reverse of HTML
+TITLE_BAR_COLOR = 0x00000000  # --page in static/css/app.css
+TITLE_TEXT_COLOR = 0x00F0F0F0  # --text in static/css/app.css
 
 
 def run_app(port=config.SERVER_PORT, data_folder=config.WINDOW_DATA_FOLDER, **window_settings):
@@ -36,18 +41,18 @@ def run_app(port=config.SERVER_PORT, data_folder=config.WINDOW_DATA_FOLDER, **wi
         )
     ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(WINDOWS_APP_ID)
     start_web_server(port)
-    background_color = DARK_BACKGROUND if _is_windows_dark() else LIGHT_BACKGROUND
     window = webview.create_window(
         WINDOW_TITLE,
         # First an empty page: the right-click menu can only be allowed for the page after it
-        html=f"<body style='background: {background_color}'></body>",
+        html=f"<body style='background: {WINDOW_BACKGROUND_COLOR}'></body>",
         width=WINDOW_WIDTH,
         height=WINDOW_HEIGHT,
         min_size=WINDOW_MIN_SIZE,
-        background_color=background_color,
+        background_color=WINDOW_BACKGROUND_COLOR,
         text_select=True,
         **window_settings,
     )
+    window.events.shown += lambda: _make_title_bar_black(window)
     window.events.loaded += lambda: _show_our_page(window, f"http://{config.SERVER_HOST}:{port}/")
     try:
         # Without "private mode", the window remembers the word list and the choices
@@ -73,15 +78,20 @@ def _allow_right_click_menu(window):
     window.native.webview.CoreWebView2.Settings.AreDefaultContextMenusEnabled = True
 
 
+def _make_title_bar_black(window):
+    """Windows 10 ignores the two colors, which is fine: its title bar is dark then."""
+    window_handle = ctypes.c_void_p(window.native.Handle.ToInt64())
+    for setting, value in (
+        (DWM_USE_DARK_FRAME, True),
+        (DWM_TITLE_BAR_COLOR, TITLE_BAR_COLOR),
+        (DWM_TITLE_TEXT_COLOR, TITLE_TEXT_COLOR),
+    ):
+        setting_value = ctypes.c_int(value)
+        ctypes.windll.dwmapi.DwmSetWindowAttribute(
+            window_handle, setting, ctypes.byref(setting_value), ctypes.sizeof(setting_value)
+        )
+
+
 def _is_port_used(port):
     with socket.socket() as connection:
         return connection.connect_ex((config.SERVER_HOST, port)) == 0
-
-
-def _is_windows_dark():
-    try:
-        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, THEME_SETTINGS) as settings:
-            uses_light_theme, _ = winreg.QueryValueEx(settings, "AppsUseLightTheme")
-            return not uses_light_theme
-    except OSError:
-        return False  # the setting does not exist, so Windows is light

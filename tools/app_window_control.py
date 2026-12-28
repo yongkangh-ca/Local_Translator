@@ -98,7 +98,9 @@ def _close_window_with_input():
     import webview
 
     sys.stdin.read()
-    webview.windows[0].destroy()
+    # The list is empty when the user has closed the window from the taskbar
+    for window in webview.windows:
+        window.destroy()
 
 
 if __name__ == "__main__":

@@ -16,6 +16,9 @@ APP_LOG_FILE = PROJECT_FOLDER / "app.log"
 ENGINE_FILE = PROJECT_FOLDER / "engine" / "llama-server.exe"
 ENGINE_LOG_FILE = PROJECT_FOLDER / "engine.log"
 ENGINE_START_TIMEOUT_SECONDS = 180
+# Graphics memory that the model leaves free for Windows and other programs. With the normal
+# 1024, starting the big model crashed in 2 of 5 tries; with 2048 it never did, at the same speed.
+FREE_GRAPHICS_MEMORY_MB = 2048
 # After this rest the engine frees the graphics memory. The next translation loads the
 # model again, which takes a few seconds.
 IDLE_SECONDS_BEFORE_SLEEP = 15 * 60
