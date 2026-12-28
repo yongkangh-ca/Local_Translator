@@ -127,7 +127,7 @@ async function loadModel() {
 
 function describeError(error) {
   // fetch throws a TypeError when no server answers
-  return error instanceof TypeError ? 'Local Translator is closed. Start it again.' : error.message;
+  return error instanceof TypeError ? 'Local Translator had a problem. Close the window and start it again.' : error.message;
 }
 
 // ---- Typing and buttons ----

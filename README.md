@@ -1,13 +1,13 @@
 # Local Translator
 
-Translates text on your own Windows computer. It works without internet, and no text ever
+A Windows app that translates text on your own computer. It works without internet, and no text ever
 leaves the computer. It uses Hy-MT3, an AI model from Tencent made only for translation.
 
-![The page: an English story on the left and its Chinese translation on the right](docs/images/screenshot.png)
+![The app: an English story on the left and its Chinese translation on the right](docs/images/screenshot.png)
 
 ## Install
 
-You need Windows, an NVIDIA graphics card (12 GB for the speeds below), 32 GB of memory and
+You need Windows 11 (or Windows 10 with the Microsoft Edge WebView2 Runtime), an NVIDIA graphics card (12 GB for the speeds below), 32 GB of memory and
 30 GB of free disk space.
 
 1. Install [Git](https://git-scm.com/) and [uv](https://docs.astral.sh/uv/), which gets Python
@@ -26,12 +26,13 @@ You need Windows, an NVIDIA graphics card (12 GB for the speeds below), 32 GB of
 
 ## Start
 
-Double-click `Start Local Translator.bat`. The page opens at http://127.0.0.1:5105/.
+Double-click `Start Local Translator.bat`. The app opens in its own window. The first start needs
+internet, to download the Python packages; later starts do not.
 It loads the model first, which takes about 5 to 15 seconds. Then type or paste: the
-translation starts by itself. Close the black window to stop the program.
+translation starts by itself. Close the window to stop the program and free the memory.
 
-For a Desktop shortcut with the icon, double-click `Create desktop shortcut.bat`. Do it again
-if you move the folder.
+For a Desktop shortcut with the icon, double-click `Create desktop shortcut.bat` after the first
+start. Do it again if you move the folder.
 
 ## What it can do
 
@@ -39,7 +40,7 @@ if you move the folder.
   Or choose one of 21 languages.
 - **Quality:** see the table below. Changing it loads the other model.
 - **Word list:** decide how names and terms are translated, one on each line:
-  `term = translation`. It works in both directions and is kept in the browser.
+  `term = translation`. It works in both directions and is kept after closing.
 - **Long texts:** cut into pieces that are translated at the same time. The program counts the
   paragraphs, and translates a piece again if the model skipped one.
 - Links, code, numbers and Markdown signs normally stay as they are.
@@ -71,12 +72,14 @@ through them. These scripts help with the work:
 | `tools/download_models.py` | Downloads the models and checks them |
 | `tools/make_icon.py` | Makes the icon: `uv run python tools/make_icon.py assets/app.ico` |
 | `tools/take_screenshot.py` | Makes the picture above: `uv run python tools/take_screenshot.py docs/images/screenshot.png` |
+| `tools/app_window_control.py` | Lets the tests and the screenshot tool use the real window |
+| `tools/window_picture.py` | Takes a picture of one window, for the screenshot tool |
 | `tools/create_shortcut.ps1` | Makes the Desktop shortcut; `Create desktop shortcut.bat` runs it |
 
 ## Tests
 
 Double-click `Run tests.bat`, or run `uv run python tests/run_tests.py`. They load both real
-models, so close Local Translator and other programs that use the graphics card first. Without the models, the tests that
+models and open the window outside the screen, so close Local Translator and other programs that use the graphics card first. Without the models, the tests that
 need them are skipped.
 
 ## License

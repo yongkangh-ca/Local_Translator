@@ -3,7 +3,6 @@
 import pytest
 from fake_engine import FakeEngine
 
-from app import app
 from translator.config import MAX_PIECE_TOKENS
 from translator.errors import TranslatorError
 from translator.glossary import find_used_terms, parse_glossary
@@ -11,6 +10,7 @@ from translator.languages import choose_target
 from translator.models import MODELS
 from translator.text_splitter import estimate_tokens, split_text
 from translator.translation import Translator
+from translator.web_server import app
 
 MODEL = MODELS["fast"]
 OTHER_MODEL = MODELS["accurate"]

@@ -6,24 +6,29 @@ How Local Translator is built, for people who want to change it. How to use it i
 ## The big picture
 
 ```
-Browser page          Python server (Flask)           Engine (llama.cpp)
-static/, templates/   app.py, translator/             engine/llama-server.exe
-      |                       |                               |
-      |  text, language       |  one request for each piece   |
-      | --------------------> | ----------------------------> |  a model from models/
-      |                       |                               |  on the graphics card
-      | <-------------------- | <---------------------------- |
-      |  events, bit by bit   |  words, bit by bit            |
+ one program (app.py)                                       started by it
++-------------------------------------------------+
+| Window (pywebview)        Python                |        Engine (llama.cpp)
+| shows the page:           web_server.py and     |        engine/llama-server.exe
+| templates/, static/       the other files       |               |
+|      |                         |                |               |
+|      |  text, language         |  one request for each piece    |
+|      | ----------------------> | -----------------------------> |  a model from models/
+|      |                         |                |               |  on the graphics card
+|      | <---------------------- | <----------------------------- |
+|      |  events, bit by bit     |  words, bit by bit             |
++-------------------------------------------------+
 ```
 
-All three run on the same computer and listen only on 127.0.0.1, the address that other
-computers cannot reach. The server starts the engine and stops it again.
+The window shows a web page, but it is a normal Windows window and no browser is needed. The page
+talks to Python over HTTP on 127.0.0.1, the address that other computers cannot reach.
+Closing the window ends everything, also the engine.
 
 ## One translation, step by step
 
 1. `static/js/main.js` waits for a short pause in the typing. It hangs up the old request, if
    there is one, and `static/js/translate_api.js` sends the text.
-2. `app.py` checks the request and gives it to `translator/translation.py`, the center of the
+2. `translator/web_server.py` checks the request and gives it to `translator/translation.py`, the center of the
    program.
 3. `translation.py` asks `engine.py` to load the model, if it is not loaded yet.
 4. `languages.py` chooses the target language, and `text_splitter.py` cuts the text into pieces.
@@ -38,7 +43,10 @@ computers cannot reach. The server starts the engine and stops it again.
 
 | Place | What it does |
 |---|---|
-| `app.py` | Starts the site and connects web addresses to the logic |
+| `app.py` | Starts the app |
+| `translator/app_window.py` | Makes the window |
+| `translator/single_window.py` | Shows the open window instead of starting a second one |
+| `translator/web_server.py` | Connects the page in the window with the logic |
 | `translator/translation.py` | Runs a whole translation and remembers finished pieces |
 | `translator/engine.py` | Starts llama.cpp and talks to it |
 | `translator/text_splitter.py` | Cuts long texts into pieces |
@@ -58,6 +66,10 @@ computers cannot reach. The server starts the engine and stops it again.
 
 ## Why it is built this way
 
+- **HTTP between the page and Python**, not the direct calls of pywebview: HTTP can send a
+  translation bit by bit, and hanging up is a clean way to stop old work.
+- **Always the same port (5105):** the window keeps the word list and the choices for one address,
+  in `window-data/`. With another port they would be gone.
 - **A model made for translation**, not a general chat model: it is more exact for its size. The
   requests use the wording of its official description, because it was trained with it.
 - **Always the most likely word** (temperature 0): the same text always gives the same result.

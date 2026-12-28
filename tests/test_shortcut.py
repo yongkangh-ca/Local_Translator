@@ -6,7 +6,7 @@ from translator.config import PROJECT_FOLDER
 
 READ_SHORTCUT = (
     "$shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut('{path}'); "
-    "$shortcut.TargetPath; $shortcut.IconLocation"
+    "$shortcut.TargetPath; $shortcut.Arguments; $shortcut.IconLocation"
 )
 
 
@@ -20,8 +20,9 @@ def test_shortcut_starts_the_program_and_has_an_icon(tmp_path):
     run_powershell("-File", script, "-ShortcutFolder", str(tmp_path))
     shortcut_path = tmp_path / "Local Translator.lnk"
     shortcut_facts = run_powershell("-Command", READ_SHORTCUT.format(path=shortcut_path))
-    target, icon = shortcut_facts.strip().splitlines()
-    assert target == str(PROJECT_FOLDER / "Start Local Translator.bat")
+    target, arguments, icon = shortcut_facts.strip().splitlines()
+    assert target == str(PROJECT_FOLDER / ".venv" / "Scripts" / "pythonw.exe")
+    assert arguments == f'"{PROJECT_FOLDER / "app.py"}"'
     icon_file = PROJECT_FOLDER / "assets" / "app.ico"
     assert icon == f"{icon_file},0"
     # Every icon file starts with these bytes

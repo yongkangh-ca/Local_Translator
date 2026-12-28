@@ -4,10 +4,13 @@ from pathlib import Path
 
 PROJECT_FOLDER = Path(__file__).resolve().parent.parent
 
-# ---- The web page ----
+# ---- The window and the small web server behind it ----
 SERVER_HOST = "127.0.0.1"  # only this computer can reach it
+# Always the same number: the window keeps the word list and the choices for one address
 SERVER_PORT = 5105
 MAX_REQUEST_BYTES = 2 * 1024 * 1024
+WINDOW_DATA_FOLDER = PROJECT_FOLDER / "window-data"
+APP_LOG_FILE = PROJECT_FOLDER / "app.log"
 
 # ---- The engine: llama.cpp, the program that runs a model (see models.py) ----
 ENGINE_FILE = PROJECT_FOLDER / "engine" / "llama-server.exe"

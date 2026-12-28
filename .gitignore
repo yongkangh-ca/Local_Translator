@@ -11,6 +11,9 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 
+# The user's word list and choices, kept by the window
+window-data/
+
 # Private settings, logs and editor settings
 .env
 *.log

@@ -7,7 +7,7 @@ from fake_engine import FakeEngine
 from playwright.sync_api import expect, sync_playwright
 from werkzeug.serving import make_server
 
-import app as app_module
+from translator import web_server
 from translator.translation import Translator
 
 ANY_FREE_PORT = 0
@@ -16,9 +16,9 @@ ANY_FREE_PORT = 0
 @pytest.fixture(scope="module")
 def site():
     """The real server with a fake engine, and a browser."""
-    app_module.engine = FakeEngine()
-    app_module.translator = Translator(app_module.engine)
-    server = make_server("127.0.0.1", ANY_FREE_PORT, app_module.app, threaded=True)
+    web_server.engine = FakeEngine()
+    web_server.translator = Translator(web_server.engine)
+    server = make_server("127.0.0.1", ANY_FREE_PORT, web_server.app, threaded=True)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(channel="msedge")
